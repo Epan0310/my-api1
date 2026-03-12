@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             // Foreign Key ke tabel categories
             $table->foreignId('category_id')->constrained('categories')->onDelete('cascade');
-            
+            $table->string('image');
             $table->string('name');
             $table->integer('price');
             $table->integer('stock');

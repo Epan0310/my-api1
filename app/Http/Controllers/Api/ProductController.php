@@ -36,7 +36,7 @@ class ProductController extends Controller
 
         // Proses Upload
         $image = $request->file('image');
-        $image->storeAs('public/products', $image->hashName());
+        $image->move(storage_path('app/public/products'), $image->hashName());
 
         // Simpan ke DB
         $product = Product::create([
