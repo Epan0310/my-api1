@@ -25,30 +25,45 @@ class ProductController extends Controller
         return response()->json($products, 200);
     }
 
-
     public function store(Request $request)
     {
-        // ... Validasi sebelumnya ...
+        // 1. Validasi inputan (biar aman dari error 500 kalau ada yang kosong)
         $validator = Validator::make($request->all(), [
-            'image' => 'required|image|mimes:jpeg,png,jpg|max:2048', // Tambahan validasi gambar
-            // ... validasi lain ...
+            'image'       => 'required|image|mimes:jpeg,png,jpg|max:2048',
+            'category_id' => 'required|exists:categories,id',
+            'name'        => 'required|string',
+            'price'       => 'required|numeric',
+            'stock'       => 'required|integer',
+            'description' => 'required|string'
         ]);
 
-        // Proses Upload
-        $image = $request->file('image');
-        $image->move(storage_path('app/public/products'), $image->hashName());
+        if ($validator->fails()) {
+            return response()->json($validator->errors(), 422);
+        }
 
-        // Simpan ke DB
+        // 2. Proses Upload Gambar
+        $image = $request->file('image');
+        
+        // AMBIL NAMANYA DULU dan simpan ke variabel $imageName
+        $imageName = $image->hashName(); 
+        
+        // BARU DIPINDAH filenya pakai nama yang sudah disimpan tadi
+        $image->move(storage_path('app/public/products'), $imageName);
+
+        // 3. Simpan ke Database
         $product = Product::create([
-            'image' => $image->hashName(), // Simpan nama filenya saja
+            'image'       => $imageName, // Panggil variabel $imageName di sini
             'category_id' => $request->category_id,
-            'name' => $request->name,
-            'price' => $request->price,
-            'stock' => $request->stock,
+            'name'        => $request->name,
+            'price'       => $request->price,
+            'stock'       => $request->stock,
             'description' => $request->description
         ]);
 
-        return response()->json(['data' => $product], 201);
+        return response()->json([
+            'message' => 'Produk berhasil ditambahkan!',
+            'data'    => $product
+        ], 201);
     }
 
     
