@@ -18,4 +18,9 @@ class Product extends Model
         // Produk ini milik satu kategori
         return $this->belongsTo(Category::class);
     }
+
+    public function transactions()
+    {
+        return $this->hasMany(Transaction::class);
+    }
 }
